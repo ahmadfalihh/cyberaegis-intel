@@ -1,0 +1,30 @@
+name: Stealth Deep Scan
+
+on:
+  schedule:
+    - cron: '30 */4 * * *' # Setiap 4 jam
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          cd scrapers
+          npm init -y
+          npm install puppeteer puppeteer-extra puppeteer-extra-plugin-stealth axios
+
+      - name: Run Stealth Scan
+        env:
+          CYBERAEGIS_API_URL: ${{ secrets.CYBERAEGIS_API_URL }}
+          CYBERAEGIS_AUTH_TOKEN: ${{ secrets.CYBERAEGIS_AUTH_TOKEN }}
+        run: node scrapers/deep_scan.js

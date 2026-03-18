@@ -1,0 +1,30 @@
+name: Threat Feed Cron
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Berjalan setiap jam
+  workflow_dispatch: # Memungkinkan testing manual
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests OTXv2
+
+      - name: Run Feed Sync
+        env:
+          OTX_API_KEY: ${{ secrets.OTX_API_KEY }}
+          CYBERAEGIS_API_URL: ${{ secrets.CYBERAEGIS_API_URL }}
+          CYBERAEGIS_AUTH_TOKEN: ${{ secrets.CYBERAEGIS_AUTH_TOKEN }}
+        run: python scrapers/feed_sync.py

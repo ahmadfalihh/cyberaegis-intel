@@ -1,0 +1,35 @@
+name = "cyberaegis-backend"
+main = "src/index.ts"
+compatibility_date = "2024-03-20"
+
+# Node.js compatibility is required for some built-in modules
+compatibility_flags = ["nodejs_compat"]
+
+# 1. Setup D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "cyberaegis-d1"
+database_id = "d1d1b274-0f52-4c9e-a69c-e9b70b905fd7"
+migrations_dir = "migrations"
+
+# 2. Setup KV
+[[kv_namespaces]]
+binding = "KV_STORE"
+id = "dfe95e464daf4cc2a3068eaf4f42bfc9"
+
+# 3. Setup Vectorize
+[[vectorize]]
+binding = "VECTORIZE_INDEX"
+index_name = "cyberaegis-vectors"
+
+# 4. Setup Queues
+# Producer
+[[queues.producers]]
+binding = "EMAIL_QUEUE"
+queue = "cyberaegis-email-queue"
+
+# Consumer
+[[queues.consumers]]
+queue = "cyberaegis-email-queue"
+max_batch_size = 10
+max_batch_timeout = 30

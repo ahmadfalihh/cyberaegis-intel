@@ -1,0 +1,19 @@
+{
+  "name": "cyberaegis-backend",
+  "version": "1.0.0",
+  "description": "CyberAegis Central Nervous System",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute cyberaegis-d1 --local --file=./schema.sql"
+  },
+  "dependencies": {
+    "itty-router": "^5.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240320.1",
+    "typescript": "^5.4.3",
+    "wrangler": "^3.38.0"
+  }
+}
