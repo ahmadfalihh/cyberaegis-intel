@@ -1,0 +1,29 @@
+name: Search Engine Dork Scanner
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Bekerja setiap 6 jam
+  workflow_dispatch: # Supaya bisa di-klik manual
+
+jobs:
+  static_dorking:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tarik Kode Repositori
+        uses: actions/checkout@v3
+
+      - name: Setup Sistem Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Pasang Pustaka Dependensi (Cheerio & Axios)
+        working-directory: scrapers
+        run: npm install cheerio axios
+
+      - name: Eksekusi Agen Dork Scanner
+        working-directory: scrapers
+        env:
+          CYBERAEGIS_API_URL: ${{ secrets.CYBERAEGIS_API_URL }}
+          CYBERAEGIS_AUTH_TOKEN: ${{ secrets.CYBERAEGIS_AUTH_TOKEN }}
+        run: node dork_scanner.js

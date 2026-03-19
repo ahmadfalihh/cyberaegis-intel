@@ -1,0 +1,29 @@
+name: CT Logs Streaming Scanner
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Bekerja di background setiap 30 menit
+  workflow_dispatch:
+
+jobs:
+  ct_scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tarik Kode Repositori
+        uses: actions/checkout@v3
+
+      - name: Setup Sistem Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Pasang Pustaka Dependensi (CertStream)
+        working-directory: scrapers
+        run: npm install certstream axios
+
+      - name: Buka Radar CT Logs (60 Detik)
+        working-directory: scrapers
+        env:
+          CYBERAEGIS_API_URL: ${{ secrets.CYBERAEGIS_API_URL }}
+          CYBERAEGIS_AUTH_TOKEN: ${{ secrets.CYBERAEGIS_AUTH_TOKEN }}
+        run: node ct_scanner.js
