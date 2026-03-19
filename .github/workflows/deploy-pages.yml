@@ -1,0 +1,60 @@
+name: Deploy Frontend to GitHub Pages
+
+on:
+  # Deployment trigger setiap kali ada push kode ke branch master khusus untuk file di dalam "frontend/"
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - 'frontend/**'
+  # Memungkinkan untuk di-trigger secara manual dari tab Actions GitHub
+  workflow_dispatch:
+
+# Memberikan otorisasi GITHUB_TOKEN agar robot otomatis ini boleh memodifikasi Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Diperlukan untuk satu concurrent deployment per enviroment
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout System Repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Environment Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📦 Install Frontend Dependencies
+        working-directory: ./frontend
+        run: npm install
+
+      - name: 🏗️ Build Production Code
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: 🛠️ Setup GitHub Pages
+        uses: actions/configure-pages@v4
+
+      - name: 📤 Upload Build Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Membaca output build distruktur frontend/dist
+          path: './frontend/dist'
+
+      - name: 🚀 Deploy App to Public Web Online
+        id: deployment
+        uses: actions/deploy-pages@v4

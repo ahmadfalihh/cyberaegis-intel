@@ -14,6 +14,7 @@ function App() {
   const [threats, setThreats] = useState<ThreatRecord[]>([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, poisoned: 0, takedown: 0 });
   const [isScanning, setIsScanning] = useState(false);
+  const [filterSource, setFilterSource] = useState<string>('All');
 
   const API_BASE_URL = 'https://cyberaegis-backend.n33d2know.workers.dev';
 
@@ -71,6 +72,16 @@ function App() {
       fetchLiveData(); // Refresh to hide the button
     } catch (e) { console.error(e); }
   };
+
+  const filteredThreats = threats.filter(t => {
+    if (filterSource === 'All') return true;
+    if (filterSource === 'Telegram' && t.source.includes('Telegram')) return true;
+    if (filterSource === 'OSINT' && (t.source.includes('OSINT') || t.source.includes('Apify'))) return true;
+    if (filterSource === 'Ads' && t.source.includes('Ads')) return true;
+    if (filterSource === 'Dorks' && t.source.includes('Dork')) return true;
+    if (filterSource === 'CT Logs' && t.source.includes('Certificate')) return true;
+    return false;
+  });
 
   return (
     <div className="app-container">
@@ -147,11 +158,35 @@ function App() {
             <div className="live-indicator"></div>
             <h3>Real-Time Control Panel</h3>
           </div>
+
+          {/* Source Filters Widget */}
+          <div style={{ display: 'flex', gap: '8px', padding: '0 1rem 1rem 1rem', overflowX: 'auto', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+            {['All', 'Telegram', 'OSINT', 'Ads', 'Dorks', 'CT Logs'].map(src => (
+              <button
+                key={src}
+                onClick={() => setFilterSource(src)}
+                style={{
+                  background: filterSource === src ? 'rgba(0, 210, 255, 0.2)' : 'transparent',
+                  color: filterSource === src ? 'var(--accent-blue)' : 'var(--text-muted)',
+                  border: `1px solid ${filterSource === src ? 'var(--accent-blue)' : 'rgba(255,255,255,0.1)'}`,
+                  padding: '4px 12px',
+                  borderRadius: '16px',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.2s'
+                }}
+              >
+                {src}
+              </button>
+            ))}
+          </div>
+
           <div className="feed-list">
-            {threats.length === 0 ? (
-              <div style={{ color: 'var(--text-muted)', textAlign: 'center', marginTop: '2rem' }}>Radar bersih. Coba luncurkan Auto-Scanner.</div>
+            {filteredThreats.length === 0 ? (
+              <div style={{ color: 'var(--text-muted)', textAlign: 'center', marginTop: '2rem' }}>Tidak ada data infiltrasi untuk kategori: {filterSource}</div>
             ) : (
-              threats.map((threat) => (
+              filteredThreats.map((threat) => (
                 <div key={threat.id} className={`feed-item ${threat.status === 'takedown_queued' ? 'critical' : ''}`}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <span style={{ fontWeight: 600, color: 'var(--text-main)', wordBreak: 'break-all' }}>{threat.url}</span>
